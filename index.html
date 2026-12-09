@@ -190,7 +190,7 @@ async function createStoryCard(){
  c.strokeStyle='rgba(255,239,204,.78)';c.lineWidth=3;c.beginPath();c.roundRect(42,42,996,1836,34);c.stroke();
  c.save();c.translate(900,210);c.strokeStyle='#f2bd67';c.lineWidth=5;c.globalAlpha=.95;c.beginPath();c.arc(0,0,52,0,Math.PI*2);c.stroke();for(let i=0;i<12;i++){const a=i*Math.PI/6;c.beginPath();c.moveTo(Math.cos(a)*68,Math.sin(a)*68);c.lineTo(Math.cos(a)*91,Math.sin(a)*91);c.stroke()}c.restore();
  c.textAlign='center';c.shadowColor='rgba(0,0,0,.38)';c.shadowBlur=18;c.shadowOffsetY=4;
- c.fillStyle='#ffe8b7';c.font='700 28px Arial';c.letterSpacing='5px';c.fillText('UNA POSTAL PA'L CORA',540,150);
+ c.fillStyle='#ffe8b7';c.font='700 28px Arial';c.letterSpacing='5px';c.fillText("UNA POSTAL PA'L CORA",540,150);
  c.fillStyle='#fff7e7';c.font='italic 48px Georgia';c.letterSpacing='0px';c.fillText('Hay una canción que se parece a ti.',540,520);
  c.fillStyle='#f4c477';c.font='700 27px Arial';c.letterSpacing='5px';c.fillText('TU UNIVERSO ES',540,700);
  c.fillStyle='#fffaf0';c.font='500 94px Georgia';c.letterSpacing='-1px';wrapCanvasText(c,selectedUniverse.name,540,850,890,112);
@@ -200,7 +200,7 @@ async function createStoryCard(){
  c.fillStyle='#f4c477';c.font='700 27px Arial';c.letterSpacing='5px';c.fillText('Y LA CANCIÓN QUE ME ENCONTRÓ:',540,1350);
  c.fillStyle='#fffaf0';c.font='italic 78px Georgia';c.letterSpacing='0px';wrapCanvasText(c,selectedSong,540,1490,900,94);
  c.fillStyle='#fff1d5';c.font='500 34px Arial';c.fillText('¿Cuál será la tuya? Ven a descubrirla.',540,1685);
- c.fillStyle='#ffe0a4';c.font='700 26px Arial';c.letterSpacing='2px';c.fillText('BTTO  ·  AFRITO PA'L CORA',540,1785);
+ c.fillStyle='#ffe0a4';c.font='700 26px Arial';c.letterSpacing='2px';c.fillText("BTTO  ·  AFRITO PA'L CORA",540,1785);
  c.fillStyle='rgba(255,247,231,.9)';c.font='500 22px Arial';c.letterSpacing='1px';c.fillText('bttomusica.github.io/Afritopalcora',540,1830);
  c.shadowBlur=0;c.shadowOffsetY=0;
  canvas.toBlob(async blob=>{if(!blob)return;trackEvent('story_card_created',{universe_name:selectedUniverse.name,song_name:selectedSong});const file=new File([blob],`mi-cancion-afrito-${selectedUniverse.id}.png`,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"Mi canción · AFRITO PA'L CORA",text:'Esta canción se parece a mi historia. Encuentra la tuya.'});return}catch(e){if(e.name==='AbortError')return}}
