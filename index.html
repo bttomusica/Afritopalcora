@@ -108,6 +108,23 @@ body{background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif}
 .ai-share-line{margin-top:14px;padding-top:13px;border-top:1px solid #171717;font-weight:800;font-size:15px;color:#171717}
 @media(max-width:480px){.ai-screen{padding:20px 16px}.ai-mode-switch{grid-template-columns:1fr}.ai-consent{padding:0}}
 
+
+/* Orden de acciones en el resultado: pre-save, compartir, video y comunidad */
+.result-actions-block{max-width:520px;margin:24px auto 20px}
+.presave-featured{padding:22px 20px;background:#d8ed68;border:1.5px solid #171717;box-shadow:6px 6px 0 #171717;text-align:center}
+.presave-kicker{display:block;font-size:10px;font-weight:1000;letter-spacing:.16em;color:#171717}
+.presave-featured p{max-width:390px;margin:9px auto 16px;color:#171717;font-size:14px;line-height:1.45;font-weight:600}
+.presave-main{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:16px 18px;background:#171717;color:#fff;text-decoration:none;font-size:14px;font-weight:1000;letter-spacing:.08em;box-shadow:4px 4px 0 #f0b4c8;transition:transform .2s,box-shadow .2s}
+.presave-main:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #f0b4c8}
+.share-choice-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:17px}
+.share-choice{min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:12px 9px;border:1.5px solid #171717;background:#fffaf0;color:#171717;box-shadow:4px 4px 0 #17171718;text-align:center}
+.share-choice>span{font-size:21px;line-height:1}
+.share-choice strong{font-size:12px;line-height:1.25;font-weight:1000;text-transform:uppercase;letter-spacing:.025em}
+.share-video-choice{background:#f0b4c8}
+.clip-picker{scroll-margin-top:28px;transition:box-shadow .25s,transform .25s}
+.clip-picker-highlight{box-shadow:0 0 0 5px #d8ed68,7px 7px 0 #171717!important;transform:translateY(-2px)}
+@media(max-width:390px){.share-choice-row{gap:8px}.share-choice{min-height:88px;padding:10px 6px}.share-choice strong{font-size:11px}.presave-featured{padding:19px 14px}}
+
 </style></head>
 <body class="grain">
 <header class="top"><a class="brand-mark" href="#home">BTTO<span>*</span></a><nav class="top-nav"><a href="#home">INICIO</a><a href="#arcos">LA EXPERIENCIA</a><a href="btto.html" aria-label="Conoce el universo de BTTO">BTTO ↗</a></nav><span class="top-note">UN ÁLBUM · MUCHAS HISTORIAS</span></header>
@@ -150,6 +167,14 @@ body{background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif}
   <p class="ai-thinking-copy" id="aiThinkingCopy" aria-live="polite">Estoy armando el rompecabezas de esta vuelta...</p>
 </section>
 <section class="journey" id="result"><div class="eyebrow dark">Tu historia tiene una canción</div><h2 id="resultTitle">Parce, esta puede ser la tuya</h2><p id="resultText"></p><div id="aiPersonalization" class="ai-personalization hidden"><div class="ai-topline"><span>BTTO / IA · LO QUE ME DEJÓ TU CUENTO</span><span>CON LO QUE ME CONTASTE</span></div><h3 id="aiReflection"></h3><div class="ai-dedication"><span>ESTA VA PA' TI</span><p id="aiDedication"></p></div><div class="ai-share-line" id="aiShareLine"></div></div><div class="record"><div class="record-heading"><img id="recordCover" class="record-cover" alt="Portada del álbum Afrito Pa'l Cora"><div><div class="eyebrow dark">Tu soundtrack</div><strong id="trackTitle">Tu canción</strong><p class="audio-note" id="audioNote">BTTO · AFRITO PA'L CORA.</p></div></div><div class="soundcloud-embed" style="width:100%;margin-top:14px;overflow:hidden;border-radius:12px;background:#f2f5f3"><iframe id="soundcloudPlayer" title="Canción de BTTO en SoundCloud" width="100%" height="166" scrolling="no" frameborder="0" allow="autoplay; encrypted-media" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="display:block;width:100%;border:0;border-radius:12px"></iframe></div><a id="audioFallback" href="#" target="_blank" rel="noopener noreferrer" class="audio-fallback" style="display:none;align-items:center;justify-content:center;gap:8px;margin-top:12px;padding:11px 16px;border-radius:999px;background:#172d2d;color:#fff;text-decoration:none;font-size:14px;font-weight:600">Ponerle play en SoundCloud ↗</a><p class="audio-note" id="audioStatus"></p><div class="story-tip"><span class="story-tip-icon">♪</span><div><strong>¿Y si la subes a tus historias?</strong><p>Busca esta canción en el sticker de Música de Instagram y móntala sobre la portada.</p></div></div>
+</div>
+<div class="result-actions-block">
+ <div class="presave-featured"><span class="presave-kicker">EL ÁLBUM ESTÁ POR LLEGAR</span><p>Si esta canción conectó contigo, guarda el álbum para escucharlo apenas salga.</p><a class="presave-main" href="https://dinastiainc.lnk.to/Afritopalcora" target="_blank" rel="noopener noreferrer" aria-label="Hacer pre-save del álbum Afrito Pa'l Cora">♡ HAZ TU PRE-SAVE <span aria-hidden="true">↗</span></a></div>
+ <div class="share-choice-row">
+  <button class="share-choice share-card-choice" type="button" onclick="createStoryCard()"><span aria-hidden="true">▧</span><strong>Compartir tarjeta</strong></button>
+  <button class="share-choice share-video-choice" type="button" onclick="goToClipPicker()"><span aria-hidden="true">▶</span><strong>Generar video<br>para compartir</strong></button>
+ </div>
+</div>
 <div class="clip-picker" id="clipPicker">
  <h3>Elige tu pedacito favorito</h3>
  <p>Busca el momento exacto que más te gusta. Puedes probarlo antes de compartirlo.</p>
@@ -162,16 +187,17 @@ body{background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif}
   <button class="btn btn-dark" type="button" id="createClipVideoBtn" onclick="createClipVideo()" disabled>✦ CREAR MI VIDEO</button>
  </div>
  <p class="clip-status" id="videoStatus" aria-live="polite">Elige un fragmento y crea tu video vertical con música.</p>
-</div></div><button class="btn btn-dark" onclick="createStoryCard()">Armar mi tarjeta ✦</button><button class="btn btn-ghost" onclick="shareResult()">Compartir esta vuelta ↗</button><p class="audio-note">Guárdala o súbela a tus historias. Que ruede esa canción.</p>
+</div>
 <section class="community" aria-labelledby="community-title">
   <div class="community-inner">
     <div class="eyebrow dark">El álbum se acerca</div>
     <h2 id="community-title">¿Te encontraste en esta canción?</h2>
-    <p class="community-copy">Entonces quédate cerquita. <strong>AFRITO PA’L CORA</strong> está por llegar y ya puedes guardar el álbum en tu plataforma favorita antes del estreno.</p>
-    <a class="btn btn-dark" href="https://dinastiainc.lnk.to/Afritopalcora" target="_blank" rel="noopener noreferrer" aria-label="Hacer pre-save del álbum Afrito Pa'l Cora">♡ HAZ TU PRE-SAVE ↗</a>
+    <p class="community-copy">Quédate cerquita, parce. La música sigue por estos lados.</p>
     <div class="social-actions">
       <a class="social-btn spotify-btn" href="https://open.spotify.com/intl-es/artist/7l9DuDLfqfQXQ2y3QOJHmi" target="_blank" rel="noopener noreferrer"><span class="social-symbol" aria-hidden="true">◉</span><span><strong>Sigue a BTTO en Spotify</strong><small>Para encontrar la música apenas salga.</small></span><span class="social-arrow" aria-hidden="true">↗</span></a>
       <a class="social-btn youtube-btn" href="https://www.youtube.com/@bttomusic" target="_blank" rel="noopener noreferrer"><span class="social-symbol" aria-hidden="true">▶</span><span><strong>Suscríbete a mi canal de YouTube</strong><small>Videos, estrenos y más historias.</small></span><span class="social-arrow" aria-hidden="true">↗</span></a>
+      <a class="social-btn instagram-btn" href="https://www.instagram.com/bttomusic?jplx=MW5mZWg3M2N3cnhiNw%3D%3D&amp;utm_source=qr" target="_blank" rel="noopener noreferrer"><span class="social-symbol" aria-hidden="true">◎</span><span><strong>Sigue a BTTO en Instagram</strong><small>Historias, novedades y detrás de cámaras.</small></span><span class="social-arrow" aria-hidden="true">↗</span></a>
+      <a class="social-btn tiktok-btn" href="https://www.tiktok.com/@bttomusica?_r=1&amp;_t=ZS-9C7hNCDBbc6" target="_blank" rel="noopener noreferrer"><span class="social-symbol" aria-hidden="true">♪</span><span><strong>Encuéntrame en TikTok</strong><small>Videos, humor y música.</small></span><span class="social-arrow" aria-hidden="true">↗</span></a>
     </div>
   </div>
 </section><button class="btn btn-ghost backtop" onclick="backToArcs()">Explorar otro camino</button></section>
@@ -456,6 +482,14 @@ async function createClipVideo(){
  }catch(error){console.error(error);setVideoStatus(error.message||'No pudimos crear el video. Inténtalo de nuevo.');}
  finally{if(raf)cancelAnimationFrame(raf);try{source?.stop()}catch(e){}try{await audioContext?.close()}catch(e){}videoRenderBusy=false;setVideoButton(true,'✦ CREAR MI VIDEO')}
 }
+function goToClipPicker(){
+ const picker=$('clipPicker');
+ if(!picker)return;
+ picker.scrollIntoView({behavior:'smooth',block:'center'});
+ picker.classList.add('clip-picker-highlight');
+ window.setTimeout(()=>picker.classList.remove('clip-picker-highlight'),1400);
+}
+
 function safeFileName(value){return String(value||'cancion').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()}
 
 function formatClipTime(ms){const total=Math.max(0,Math.floor(ms/1000));return String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0')}
