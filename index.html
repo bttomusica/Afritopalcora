@@ -158,6 +158,10 @@ body{background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif}
  <input class="clip-range" id="clipStart" type="range" min="0" max="0" step="1" value="0" aria-label="Selecciona dónde empieza el fragmento" oninput="updateClipLabels()" disabled>
  <div class="clip-actions"><button class="btn btn-dark" type="button" id="previewClipBtn" onclick="previewSelectedClip()">▶ PROBAR FRAGMENTO</button></div>
  <p class="clip-status" id="clipStatus" aria-live="polite">Cargando duración de la canción…</p>
+ <div class="clip-actions" style="margin-top:14px">
+  <button class="btn btn-dark" type="button" id="createClipVideoBtn" onclick="createClipVideo()" disabled>✦ CREAR MI VIDEO</button>
+ </div>
+ <p class="clip-status" id="videoStatus" aria-live="polite">Elige un fragmento y crea tu video vertical con música.</p>
 </div></div><button class="btn btn-dark" onclick="createStoryCard()">Armar mi tarjeta ✦</button><button class="btn btn-ghost" onclick="shareResult()">Compartir esta vuelta ↗</button><p class="audio-note">Guárdala o súbela a tus historias. Que ruede esa canción.</p>
 <section class="community" aria-labelledby="community-title">
   <div class="community-inner">
@@ -386,20 +390,104 @@ async function toggleRecording(){if(aiRecorder&&aiRecorder.state==='recording'){
 async function transcribeAudio(blob){$('recordStatus').textContent='Un momentico, estoy pasando tu voz a texto...';try{const buffer=await blob.arrayBuffer();let binary='';const bytes=new Uint8Array(buffer);for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));const audioBase64=btoa(binary);const data=await callAfritoAI({action:'transcribe',audio_base64:audioBase64,mime_type:blob.type||'audio/webm'});$('aiTranscript').value=data.transcript||'';$('transcriptCount').textContent=$('aiTranscript').value.length+' / 1000';$('recordStatus').textContent='Listo. Revisa la transcripción y corrige lo que quieras antes de continuar.';setStoryMode('voice');}catch(error){$('recordStatus').textContent=error.message+' También puedes escribir tu historia.'}finally{aiRecordChunks=[];aiRecording=null}}
 
 let selectedClipLength=30,selectedClipDuration=0,clipPreviewStopper=null,clipWidgetInstance=null,clipWidgetReady=false,clipLoadTimeout=null;
+const localAudioFiles = {"Soneto 116":"SONETO_116_MSRT1.mp3","Me Quedo":"ME_QUEDO_MSTR2.mp3","Una Noche más":"UNA_NOCHE_MAS_MSTR2_1.mp3","Un Bossa Nova":"UN_BOSSANOVA_MSTR1.mp3","Tramao, pegao":"TRAMAO_PEGAO_MSTR2_.mp3","Sempiterno":"SEMPITERNO_MSRT2.mp3","Lo que no dije":"LO_QUE_NUNCA_DIJE_MSTR2.mp3","Melo Eso":"MELO_ESO_MSTR1_.mp3","Ya Perdí con Ud.":"YA_PERDI_OTRA_VEZ_MSTR1.mp3","Wapa":"WAPA_MSTR1.mp3","Tu Ere' Candela":"TU_ERE_CANDELA_MSTR2_V2.mp3","Oh Ah":"OH_AH_MSTR1.mp3","En La Arena":"EN_LA_ARENA_MSRT1.mp3","Ecuación de Dirac":"ECUACION_DE_DIRAC_MSTR1.mp3","Por vez Primera":"POR_VEZ_PRIMERA_MSRT3.mp3","Vibra":"VIBRA_MSTR1.mp3","Si a todo":"SI_A_TODO_MSTR1.mp3","Entre tantas voces":"OE_ENTRE_TANTAS_VOCES_MSTR1.mp3","Afrito Pa'l Cora":"AFRITO_PAL_CORA_MSTR1.mp3","Traga Mía":"TRAGA_MIA_MSTR5.mp3"};
+let videoRenderBusy=false;
+function setVideoStatus(message){const el=$('videoStatus');if(el)el.textContent=message}
+function setVideoButton(enabled,label){const b=$('createClipVideoBtn');if(!b)return;b.disabled=!enabled;b.textContent=label||'✦ CREAR MI VIDEO'}
+async function createClipVideo(){
+ if(videoRenderBusy)return;
+ if(!selectedSong||!localAudioFiles[selectedSong]){setVideoStatus('Todavía no tenemos el audio preparado para esta canción.');return}
+ const startSec=Math.max(0,Number($('clipStart').value||0));
+ const duration=selectedClipLength;
+ videoRenderBusy=true;setVideoButton(false,'PREPARANDO TU VIDEO…');setVideoStatus('Cargando el audio original de tu canción…');
+ let audioContext=null,source=null,raf=0;
+ try{
+  const response=await fetch('audio/'+encodeURIComponent(localAudioFiles[selectedSong]));
+  if(!response.ok)throw new Error('No se pudo descargar el audio ('+response.status+'). Verifica que la carpeta audio esté publicada junto al index.html.');
+  const raw=await response.arrayBuffer();
+  audioContext=new (window.AudioContext||window.webkitAudioContext)();
+  await audioContext.resume();
+  const buffer=await audioContext.decodeAudioData(raw);
+  if(startSec+duration>buffer.duration)throw new Error('El fragmento seleccionado supera la duración del audio disponible. Mueve un poco el selector hacia atrás.');
+  const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;
+  const c=canvas.getContext('2d');
+  const cover=$('recordCover');
+  const startedAt=performance.now();
+  function draw(){
+   const elapsed=Math.min(duration,(performance.now()-startedAt)/1000);
+   const progress=elapsed/duration;
+   const grad=c.createLinearGradient(0,0,1080,1920);grad.addColorStop(0,'#f2a8c3');grad.addColorStop(.52,'#f8eddb');grad.addColorStop(1,'#d8ed35');c.fillStyle=grad;c.fillRect(0,0,1080,1920);
+   c.save();c.translate(52,90);c.rotate(-.018);c.fillStyle='rgba(0,0,0,.13)';c.fillRect(0,0,976,1050);c.restore();
+   if(cover&&cover.complete&&cover.naturalWidth){c.save();c.translate(54,70);c.rotate(-.018);c.drawImage(cover,0,0,972,972);c.restore()}else{c.fillStyle='#172d2d';c.fillRect(54,70,972,972);c.fillStyle='#fff';c.font='bold 76px Arial';c.fillText("AFRITO PA'L CORA",100,550)}
+   c.fillStyle='#fff4e3';c.beginPath();c.moveTo(0,1080);c.lineTo(1080,1045);c.lineTo(1080,1920);c.lineTo(0,1920);c.closePath();c.fill();
+   c.fillStyle='#171717';c.font='bold 38px Arial';c.fillText('TU CANCIÓN TIENE ALGO QUE DECIR',76,1170);
+   c.font='900 88px Impact,Arial Black,sans-serif';let title=selectedSong.toUpperCase();while(c.measureText(title).width>930&&parseInt(c.font)>52){c.font=(parseInt(c.font)-4)+'px Impact,Arial Black,sans-serif'}
+   const words=title.split(' ');let lines=[],line='';for(const w of words){const t=line?line+' '+w:w;if(c.measureText(t).width>920&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);lines.slice(0,2).forEach((l,i)=>c.fillText(l,76,1320+i*100));
+   c.fillStyle='#f3a5c0';c.fillRect(76,1510,928,100);c.fillStyle='#171717';c.font='bold 42px Arial';c.fillText(selectedUniverse?.name?.toUpperCase()||"AFRITO PA'L CORA",104,1575);
+   c.fillStyle='#171717';c.font='italic 42px Georgia';c.fillText('BTTO · AFRITO PA’L CORA',76,1710);
+   c.fillStyle='rgba(23,45,45,.18)';c.fillRect(76,1800,928,12);c.fillStyle='#172d2d';c.fillRect(76,1800,928*progress,12);
+   c.font='28px Arial';c.fillStyle='#333';c.fillText('ENCUENTRA TU CANCIÓN EN',76,1880);c.font='bold 30px Arial';c.fillText('bttomusica.github.io/Afritopalcora',510,1880);
+   raf=requestAnimationFrame(draw);
+  }
+  draw();
+  const videoStream=canvas.captureStream(30);
+  const audioDestination=audioContext.createMediaStreamDestination();
+  source=audioContext.createBufferSource();source.buffer=buffer;
+  const gain=audioContext.createGain();gain.gain.value=.92;source.connect(gain);gain.connect(audioDestination);
+  const tracks=[...videoStream.getVideoTracks(),...audioDestination.stream.getAudioTracks()];
+  const combined=new MediaStream(tracks);
+  const candidates=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  const mime=candidates.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
+  if(!mime)throw new Error('Este navegador no permite exportar video con audio. Prueba con Chrome o Safari actualizado.');
+  const chunks=[];const recorder=new MediaRecorder(combined,{mimeType:mime,videoBitsPerSecond:4500000,audioBitsPerSecond:160000});
+  const finished=new Promise((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};recorder.onerror=()=>reject(new Error('Falló la grabación del video. Inténtalo otra vez.'));recorder.onstop=()=>resolve(new Blob(chunks,{type:mime}))});
+  recorder.start(250);setVideoStatus('Renderizando tu video con el fragmento elegido…');
+  source.onended=()=>{if(recorder.state!=='inactive')recorder.stop()};
+  source.start(0,startSec,duration);
+  await new Promise(resolve=>setTimeout(resolve,duration*1000+500));
+  if(recorder.state!=='inactive')recorder.stop();
+  const blob=await finished;cancelAnimationFrame(raf);
+  if(blob.size<100000)throw new Error('El video quedó incompleto. Inténtalo de nuevo.');
+  const ext=mime.includes('mp4')?'mp4':'webm';
+  const file=new File([blob],`BTTO-${safeFileName(selectedSong)}-${duration}s.${ext}`,{type:mime});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  trackEvent('story_video_generated',{universe:selectedUniverse?.name||'',song:selectedSong,metadata:{duration_seconds:duration,format:ext}});
+  setVideoStatus(ext==='mp4'?'¡Tu video MP4 está listo! Ya puedes subirlo a tus historias.':'¡Tu video está listo en formato WebM! Este navegador no ofrece exportación MP4 nativa; prueba Safari actualizado para obtener MP4.');
+ }catch(error){console.error(error);setVideoStatus(error.message||'No pudimos crear el video. Inténtalo de nuevo.');}
+ finally{if(raf)cancelAnimationFrame(raf);try{source?.stop()}catch(e){}try{await audioContext?.close()}catch(e){}videoRenderBusy=false;setVideoButton(true,'✦ CREAR MI VIDEO')}
+}
+function safeFileName(value){return String(value||'cancion').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()}
+
 function formatClipTime(ms){const total=Math.max(0,Math.floor(ms/1000));return String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0')}
 function clipWidget(){const frame=$('soundcloudPlayer');if(!window.SC||!window.SC.Widget||!frame||!frame.src)return null;if(!clipWidgetInstance)clipWidgetInstance=window.SC.Widget(frame);return clipWidgetInstance}
-function setClipLength(seconds){selectedClipLength=seconds;$('clip30').classList.toggle('active',seconds===30);$('clip60').classList.toggle('active',seconds===60);if(selectedClipDuration){const max=Math.max(0,Math.floor(selectedClipDuration/1000)-seconds);$('clipStart').max=String(max);if(Number($('clipStart').value)>max)$('clipStart').value=String(max);updateClipLabels()}}
+function setClipLength(seconds){selectedClipLength=seconds;$('clip30').classList.toggle('active',seconds===30);$('clip60').classList.toggle('active',seconds===60);if(selectedClipDuration){const max=Math.max(0,Math.floor(selectedClipDuration/1000)-seconds);$('clipStart').max=String(max);if(Number($('clipStart').value)>max)$('clipStart').value=String(max);updateClipLabels();setVideoButton(true,'✦ CREAR MI VIDEO')}}
 function updateClipLabels(){const start=Number($('clipStart').value||0)*1000;$('clipStartLabel').textContent='Inicio: '+formatClipTime(start);$('clipEndLabel').textContent='Final: '+formatClipTime(start+selectedClipLength*1000)}
+let localClipAudio=null;
 function loadClipDuration(){
- const frame=$('soundcloudPlayer');
  if(clipLoadTimeout)clearTimeout(clipLoadTimeout);
- selectedClipDuration=0;clipWidgetInstance=null;clipWidgetReady=false;$('clipStart').disabled=true;
- const finish=()=>{const widget=clipWidget();if(!widget)return;$('clipStatus').textContent='Conectando con SoundCloud…';try{widget.bind(window.SC.Widget.Events.READY,()=>{clipWidgetReady=true;widget.getDuration(duration=>{selectedClipDuration=Number(duration)||0;if(!selectedClipDuration){$('clipStatus').textContent='No pudimos obtener la duración. Puedes escuchar la canción directamente en SoundCloud.';return}const max=Math.max(0,Math.floor(selectedClipDuration/1000)-selectedClipLength);$('clipStart').max=String(max);$('clipStart').value='0';$('clipStart').disabled=false;$('clipStatus').textContent='¡Lista! Mueve la barra para elegir el inicio y prueba tu fragmento.';updateClipLabels()})})}catch(error){$('clipStatus').textContent='No pudimos iniciar el selector. Vuelve a cargar el resultado.'}};
- if(window.SC&&window.SC.Widget){finish()}else{window.addEventListener('soundcloud-api-ready',finish,{once:true})}
- clipLoadTimeout=setTimeout(()=>{if(!clipWidgetReady)$('clipStatus').textContent='SoundCloud está tardando en responder. Puedes seguir escuchando la canción y volver a intentar el selector.'},15000);
+ selectedClipDuration=0;$('clipStart').disabled=true;setVideoButton(false,'CARGANDO AUDIO…');
+ const filename=localAudioFiles[selectedSong];
+ if(!filename){$('clipStatus').textContent='No tenemos el audio original de esta canción todavía.';setVideoStatus('El video no está disponible para esta canción.');return}
+ if(clipPreviewStopper)clearTimeout(clipPreviewStopper);
+ if(localClipAudio){localClipAudio.pause();localClipAudio.src='';}
+ localClipAudio=new Audio();localClipAudio.preload='metadata';localClipAudio.src='audio/'+encodeURIComponent(filename);
+ localClipAudio.onloadedmetadata=()=>{
+  selectedClipDuration=Number(localClipAudio.duration)*1000;
+  if(!Number.isFinite(selectedClipDuration)||selectedClipDuration<=0){$('clipStatus').textContent='No pudimos leer la duración del audio original.';return}
+  const max=Math.max(0,Math.floor(selectedClipDuration/1000)-selectedClipLength);
+  $('clipStart').max=String(max);$('clipStart').value='0';$('clipStart').disabled=false;
+  $('clipStatus').textContent='¡Lista! Mueve la barra para elegir el inicio y prueba tu fragmento.';
+  setVideoButton(true,'✦ CREAR MI VIDEO');setVideoStatus('Audio original listo. Tu video incluirá el fragmento que elijas.');updateClipLabels();
+ };
+ localClipAudio.onerror=()=>{$('clipStatus').textContent='No pudimos cargar el audio original. Verifica que la carpeta audio esté publicada junto al index.html.';setVideoStatus('No se encontró el audio de esta canción.');setVideoButton(false)};
 }
-function previewSelectedClip(){const widget=clipWidget();if(!widget||!clipWidgetReady||!selectedClipDuration){$('clipStatus').textContent='El reproductor todavía está conectando con SoundCloud. Espera a que aparezca “¡Lista!” y vuelve a intentarlo.';return}if(clipPreviewStopper)clearTimeout(clipPreviewStopper);const start=Number($('clipStart').value||0)*1000;widget.seekTo(start);widget.play();$('clipStatus').textContent='Reproduciendo tu selección. El fragmento se detendrá al terminar.';clipPreviewStopper=setTimeout(()=>{widget.pause();$('clipStatus').textContent='¿Ese es tu momento? Ya puedes ajustar el inicio y volver a probar.'},selectedClipLength*1000)}
-function renderSongResult(){['aiIntro','aiFollowup','aiThinking'].forEach(id=>$(id).classList.remove('active'));$('journey').classList.remove('active');recordFinalAnswers();trackEvent('quiz_completed',{universe:selectedUniverse.name,song:selectedSong});trackEvent('song_result_viewed',{universe:selectedUniverse.name,song:selectedSong});$('journey').classList.remove('active');$('result').classList.add('active');$('result').querySelector('.community').classList.add('visible');$('aiPersonalization').classList.toggle('hidden',!aiPersonalizationData);$('resultTitle').textContent='Tu historia vive en: '+selectedUniverse.name;$('resultText').textContent=(songStories[selectedSong]||'Hay una canción de AFRITO PA\'L CORA que conecta con tu historia.')+' Tu canción es '+selectedSong+'.';$('trackTitle').textContent=selectedSong;$('audioNote').textContent='BTTO · AFRITO PA\'L CORA.';$('recordCover').src=$('home').querySelector('.hero-img').src;const player=$('soundcloudPlayer'),fallback=$('audioFallback'),note=$('audioStatus');if(soundcloud[selectedSong]){player.src=soundcloud[selectedSong].url;player.style.display='block';fallback.href=soundcloud[selectedSong].link;fallback.style.display='inline-flex';bindSoundCloudTracking();setClipLength(30);$('clipStart').disabled=true;$('clipStatus').textContent='Conectando con SoundCloud para preparar el selector…';loadClipDuration();note.textContent='Dale play a tu canción en SoundCloud.';note.style.display='block'}else{player.removeAttribute('src');player.style.display='none';fallback.style.display='none';note.textContent='Esta canción todavía no tiene su enlace de SoundCloud conectado. La selección de tu canción ya funciona; falta vincular su reproductor.';note.style.display='block'}requestAnimationFrame(()=>{const y=$('result').getBoundingClientRect().top+window.scrollY-18;window.scrollTo({top:y,behavior:'smooth'})})}
+function previewSelectedClip(){
+ if(!localClipAudio||!selectedClipDuration){$('clipStatus').textContent='El audio original todavía se está cargando. Espera un momento.';return}
+ if(clipPreviewStopper)clearTimeout(clipPreviewStopper);
+ const start=Number($('clipStart').value||0);localClipAudio.pause();localClipAudio.currentTime=start;
+ localClipAudio.play().then(()=>{$('clipStatus').textContent='Reproduciendo tu selección. El fragmento se detendrá al terminar.';clipPreviewStopper=setTimeout(()=>{localClipAudio.pause();$('clipStatus').textContent='¿Ese es tu momento? Ya puedes ajustar el inicio y volver a probar.'},selectedClipLength*1000)}).catch(()=>{$('clipStatus').textContent='No pudimos reproducir el fragmento. Pulsa probar otra vez.'});
+}
+function renderSongResult(){['aiIntro','aiFollowup','aiThinking'].forEach(id=>$(id).classList.remove('active'));$('journey').classList.remove('active');recordFinalAnswers();trackEvent('quiz_completed',{universe:selectedUniverse.name,song:selectedSong});trackEvent('song_result_viewed',{universe:selectedUniverse.name,song:selectedSong});$('journey').classList.remove('active');$('result').classList.add('active');$('result').querySelector('.community').classList.add('visible');$('aiPersonalization').classList.toggle('hidden',!aiPersonalizationData);$('resultTitle').textContent='Tu historia vive en: '+selectedUniverse.name;$('resultText').textContent=(songStories[selectedSong]||'Hay una canción de AFRITO PA\'L CORA que conecta con tu historia.')+' Tu canción es '+selectedSong+'.';$('trackTitle').textContent=selectedSong;$('audioNote').textContent='BTTO · AFRITO PA\'L CORA.';$('recordCover').src=$('home').querySelector('.hero-img').src;const player=$('soundcloudPlayer'),fallback=$('audioFallback'),note=$('audioStatus');if(soundcloud[selectedSong]){player.src=soundcloud[selectedSong].url;player.style.display='block';fallback.href=soundcloud[selectedSong].link;fallback.style.display='inline-flex';bindSoundCloudTracking();setClipLength(30);$('clipStart').disabled=true;$('clipStatus').textContent='Cargando el audio original para preparar tu selector…';loadClipDuration();note.textContent='Dale play a tu canción en SoundCloud.';note.style.display='block'}else{player.removeAttribute('src');player.style.display='none';fallback.style.display='none';note.textContent='Esta canción todavía no tiene su enlace de SoundCloud conectado. La selección de tu canción ya funciona; falta vincular su reproductor.';note.style.display='block'}requestAnimationFrame(()=>{const y=$('result').getBoundingClientRect().top+window.scrollY-18;window.scrollTo({top:y,behavior:'smooth'})})}
 function backToArcs(){['journey','aiIntro','aiFollowup','aiThinking'].forEach(id=>$(id).classList.remove('active'));$('result').classList.remove('active');$('result').querySelector('.community').classList.remove('visible');$('arcGrid').parentElement.classList.remove('hidden');$('arcos').classList.remove('hidden');phase='initial';window.scrollTo({top:$('arcos').offsetTop-10,behavior:'smooth'})}
 async function createStoryCard(){
  if(!selectedUniverse||!selectedSong)return;
