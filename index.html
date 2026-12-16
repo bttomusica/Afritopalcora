@@ -402,7 +402,7 @@ async function createClipVideo(){
  videoRenderBusy=true;setVideoButton(false,'PREPARANDO TU VIDEO…');setVideoStatus('Cargando el audio original de tu canción…');
  let audioContext=null,source=null,raf=0;
  try{
-  const response=await fetch('audio/'+encodeURIComponent(localAudioFiles[selectedSong]));
+  const response=await fetch(encodeURIComponent(localAudioFiles[selectedSong]));
   if(!response.ok)throw new Error('No se pudo descargar el audio ('+response.status+'). Verifica que la carpeta audio esté publicada junto al index.html.');
   const raw=await response.arrayBuffer();
   audioContext=new (window.AudioContext||window.webkitAudioContext)();
@@ -470,7 +470,7 @@ function loadClipDuration(){
  if(!filename){$('clipStatus').textContent='No tenemos el audio original de esta canción todavía.';setVideoStatus('El video no está disponible para esta canción.');return}
  if(clipPreviewStopper)clearTimeout(clipPreviewStopper);
  if(localClipAudio){localClipAudio.pause();localClipAudio.src='';}
- localClipAudio=new Audio();localClipAudio.preload='metadata';localClipAudio.src='audio/'+encodeURIComponent(filename);
+ localClipAudio=new Audio();localClipAudio.preload='metadata';localClipAudio.src=encodeURIComponent(filename);
  localClipAudio.onloadedmetadata=()=>{
   selectedClipDuration=Number(localClipAudio.duration)*1000;
   if(!Number.isFinite(selectedClipDuration)||selectedClipDuration<=0){$('clipStatus').textContent='No pudimos leer la duración del audio original.';return}
